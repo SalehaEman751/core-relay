@@ -29,9 +29,9 @@ Window log for every demonstration below: `docs/task10_window_log.txt`
 
 <!-- Fill this in after a classmate has used the game. -->
 
-- **Classmate:** _name_
+- **Classmate:** Ayesha Asif
 - **Task given:** start from the broken Engineer plan, find the failed move, Reset, edit the plan and win.
-- **Did they find the failed move?** _yes/no, which tick and how they spotted it_
-- **How did they repair it?** _e.g. added one Engineer Wait after B2_
-- **Outcome:** _delivered on tick ..._
-- **Observation (what helped or confused them):** _one or two sentences_
+- **Did they find the failed move?** Yes, on tick 2. The gate tile turned red with "closed gate" and the Runner could not enter C3.
+- **How did they repair it?** She pressed Reset, cleared the Engineer's plan and entered B2 → Wait → A2, adding one Wait so the Engineer stayed on the plate.
+- **Outcome:** Delivered on tick 4.
+- **Observation (what helped or confused them):** The red gate tile helped them find the problem quickly.
