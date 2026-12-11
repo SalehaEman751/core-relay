@@ -8,6 +8,14 @@ add_library(relay_support STATIC src/relay_support.cpp)
 target_include_directories(relay_support PUBLIC include)
 target_compile_features(relay_support PUBLIC cxx_std_17)
 
+# Member 1: simulation engine (no raylib dependency)
+add_library(relay_engine STATIC src/engine.cpp)
+target_link_libraries(relay_engine PUBLIC relay_support)
+
+# Console checks for the engine
+add_executable(engine_test tests/engine_test.cpp)
+target_link_libraries(engine_test PRIVATE relay_engine)
+
 if(RELAY_BUILD_WINDOW)
     if(RELAY_RAYLIB_SOURCE_DIR)
         set(BUILD_EXAMPLES OFF CACHE BOOL "Build raylib examples" FORCE)
@@ -16,5 +24,5 @@ if(RELAY_BUILD_WINDOW)
         find_package(raylib CONFIG REQUIRED)
     endif()
     add_executable(core_relay src/main.cpp)
-    target_link_libraries(core_relay PRIVATE relay_support raylib)
+    target_link_libraries(core_relay PRIVATE relay_engine raylib)
 endif()
