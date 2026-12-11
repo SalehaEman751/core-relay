@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <iomanip>
 #include <queue>
+#include <sstream>
 #include <utility>
 
 namespace relay {
@@ -155,11 +157,26 @@ bool Simulation::undoLast(Robot r) {
 
 void Simulation::clearPlan(Robot r) { planOf(r).clear(); }
 
+void Simulation::reset() {
+    positions_ = {level_.engineer, level_.scout, level_.runner};
+    cart_ = level_.cartParking;
+    cartFrozen_ = false;
+    hasCore_ = false;
+    delivered_ = false;
+    tick_ = 0;
+    started_ = false;
+    result_ = ReplayResult::Running;
+    history_.clear();
+    for (auto& q : queues_) q.clear();
+}
+
 void Simulation::startRun() {
+    reset(); // fresh level state; the editable plans are untouched
     for (Robot r : {Robot::Engineer, Robot::Scout, Robot::Runner}) {
         const auto& list = planOf(r);
         queues_[idx(r)] = std::deque<Plans::Command>(list.begin(), list.end());
     }
+    started_ = true;
 }
 
 const std::deque<Plans::Command>& Simulation::queue(Robot r) const { return queues_[idx(r)]; }
@@ -223,6 +240,116 @@ ActionReport Simulation::executeFront(Robot r) {
     report.kind = ActionKind::Moved;
     applyTileEffects(r, *cmd);
     return report;
+}
+
+
+// ===========================================================================
+// Task 3: one simulation tick
+// ===========================================================================
+
+TickReport Simulation::stepTick() {
+    if (!started_) startRun();
+    if (result_ != ReplayResult::Running) return history_.back(); // run is over
+
+    ++tick_;
+    TickReport report{};
+    report.tick = tick_;
+
+    // Engineer, Scout, Runner: each actor sees every earlier change.
+    int slot = 0;
+    for (Robot r : {Robot::Engineer, Robot::Scout, Robot::Runner}) {
+        report.actions[slot++] = executeFront(r);
+    }
+
+    if (delivered_) {
+        // The Runner won: stop immediately, the cart does not move.
+        report.cart = {CartAction::Stopped, cart_, cart_};
+        result_ = ReplayResult::Delivered;
+    } else {
+        report.cart = {CartAction::Frozen, cart_, cart_};
+        if (!cartFrozen_) {
+            const Cell to = (cart_ == level_.cartParking) ? level_.exit : level_.cartParking;
+            report.cart.to = to;
+            bool occupied = false;
+            for (Cell p : positions_) {
+                if (p == to) occupied = true;
+            }
+            if (occupied) {
+                report.cart.kind = CartAction::Blocked; // stays where it is
+            } else {
+                cart_ = to;
+                report.cart.kind = CartAction::Moved;
+            }
+        }
+        if (tick_ >= tickLimit) result_ = ReplayResult::Failed; // deadline reached
+    }
+
+    report.positions = positions_;
+    report.cartPosition = cart_;
+    report.gateOpen = gateOpen();
+    report.coreCollected = hasCore_;
+    report.delivered = delivered_;
+    report.result = result_;
+    history_.push_back(report);
+    return report;
+}
+
+std::string describeTick(const TickReport& report) {
+    std::ostringstream out;
+    out << "Tick " << report.tick << "\n";
+
+    for (const ActionReport& a : report.actions) {
+        std::string label = std::string(robotName(a.robot)) + ":";
+        out << "  " << std::left << std::setw(10) << label << " ";
+        switch (a.kind) {
+            case ActionKind::Moved:
+                out << "moves " << cellName(a.from) << " -> " << cellName(a.target);
+                break;
+            case ActionKind::Blocked:
+                out << "tries " << cellName(a.target) << " from " << cellName(a.from)
+                    << ": BLOCKED (" << a.reason << ")";
+                break;
+            case ActionKind::Waited:
+                out << "waits at " << cellName(a.from);
+                break;
+            case ActionKind::Idle:
+                out << "idle at " << cellName(a.from) << " (no commands left)";
+                break;
+        }
+        out << "\n";
+    }
+
+    out << "  " << std::left << std::setw(10) << "Cart:" << " ";
+    switch (report.cart.kind) {
+        case CartAction::Moved:
+            out << "moves " << cellName(report.cart.from) << " -> " << cellName(report.cart.to);
+            break;
+        case CartAction::Frozen:
+            out << "frozen at " << cellName(report.cart.from);
+            break;
+        case CartAction::Blocked:
+            out << "stays at " << cellName(report.cart.from) << " (" << cellName(report.cart.to)
+                << " is occupied)";
+            break;
+        case CartAction::Stopped:
+            out << "stopped at " << cellName(report.cart.from) << " (core delivered)";
+            break;
+    }
+    out << "\n";
+
+    out << "  Positions: ";
+    for (int i = 0; i < robotCount; ++i) {
+        out << robotName(static_cast<Robot>(i)) << " " << cellName(report.positions[i]) << ", ";
+    }
+    out << "Cart " << cellName(report.cartPosition) << "\n";
+
+    const char* core = report.delivered ? "delivered" : report.coreCollected ? "collected" : "not collected";
+    const char* result = report.result == ReplayResult::Delivered ? "DELIVERED"
+                       : report.result == ReplayResult::Failed    ? "FAILED"
+                                                                  : "running";
+    out << "  Gate: " << (report.gateOpen ? "open" : "closed") << " | Core: " << core
+        << " | Result: " << result << "\n";
+    return out.str();
 }
 
 } // namespace relay

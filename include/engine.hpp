@@ -65,6 +65,35 @@ struct PlanResult {
     std::string message; // why a route was rejected (empty when ok)
 };
 
+// ---------------------------------------------------------------------------
+// Task 3: one simulation tick
+// ---------------------------------------------------------------------------
+
+enum class CartAction { Moved, Frozen, Blocked, Stopped };
+
+struct CartReport {
+    CartAction kind;
+    Cell from;
+    Cell to; // attempted destination (== from when frozen or stopped)
+};
+
+// Everything that happened in one tick, for the console trace and the UI.
+struct TickReport {
+    int tick;
+    std::array<ActionReport, 3> actions; // Engineer, Scout, Runner (processing order)
+    CartReport cart;
+    std::array<Cell, 3> positions;       // robot positions after the tick
+    Cell cartPosition;
+    bool gateOpen;
+    bool coreCollected;
+    bool delivered;
+    ReplayResult result;
+};
+
+// Multi-line text: positions, attempted commands, blocked reasons,
+// gate state, core status and result.
+std::string describeTick(const TickReport& report);
+
 // Holds the level, the editable plans, the three FIFO queues and the live
 // state of the run. It has no raylib dependency, so the console tests and the
 // window can both use it.
@@ -91,8 +120,20 @@ public:
     void clearPlan(Robot r);
 
     // ----- Execution (FIFO queues) -----
-    // Copies the three editable lists into fresh FIFO queues.
+    // Restores the initial level and tick 0, clears the run history and the
+    // queues. The editable plans are kept.
+    void reset();
+
+    // reset() and then copies the three editable lists into fresh FIFO queues.
     void startRun();
+
+    // Task 3: advances one tick. Order: Engineer, Scout, Runner, then cart.
+    // Each actor sees all earlier changes. If the Runner delivers the core the
+    // run stops at once (the cart does not move). Otherwise the cart tries its
+    // other endpoint (and stays if occupied) unless frozen. An unfinished run
+    // fails after tick 12. Starts a run automatically if none is active.
+    // Once the run is finished, further calls return the last report unchanged.
+    TickReport stepTick();
 
     // The Task 2 table for one robot: legal Move -> move and apply tile
     // effects now, remove it; blocked Move -> stay, record reason, keep it;
@@ -108,6 +149,10 @@ public:
     bool cartFrozen() const { return cartFrozen_; }
     bool hasCore() const { return hasCore_; }
     bool delivered() const { return delivered_; }
+    int tick() const { return tick_; }
+    ReplayResult result() const { return result_; }
+    bool finished() const { return result_ != ReplayResult::Running; }
+    const std::vector<TickReport>& history() const { return history_; }
 
 private:
     std::string blockedReason(Robot r, Cell target) const;
@@ -121,6 +166,10 @@ private:
     bool cartFrozen_ = false;
     bool hasCore_ = false;
     bool delivered_ = false;
+    int tick_ = 0;
+    bool started_ = false;
+    ReplayResult result_ = ReplayResult::Running;
+    std::vector<TickReport> history_;
 };
 
 } // namespace relay
