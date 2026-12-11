@@ -29,13 +29,56 @@ cmake --build build --config Debug
 .\build\Debug\core_relay.exe
 ```
 
-The setup check is a window titled **Core Relay Starter**. Start the manual's raylib warm-up once that window opens.
+The game window is titled **Core Relay**. The warm-up is a separate program: `build\Debug\warmup.exe` (or `build/warmup`).
 
 To compile just the instructor helpers without a raylib installation, configure a separate build folder with `cmake -S . -B build-core -DRELAY_BUILD_WINDOW=OFF` and build it with `cmake --build build-core`.
 
 [Official raylib releases](https://github.com/raysan5/raylib/releases) · [Raylib examples](https://www.raylib.com/examples.html)
 
-## Provided files
+## Programs
+
+| Program | What it does |
+|---|---|
+| `core_relay` | The game (Tasks 7-9). Also prints every tick to the console. |
+| `warmup` | Raylib warm-up: 5 x 5 practice grid, Step / Run / Pause counter |
+| `engine_test`, `queue_test`, `tick_test` | Console checks for Tasks 1-3 |
+| `trace_missions` | Task 4 traces (successful, failed, repaired, additional checks) |
+| `maze_test` | Task 5 maze checks |
+| `generator_test [seed]` | Task 6 checks: placement rules, replay, same seed twice, forced rejection, 200 seeds |
+| `compare_run manual\|broken\|repaired\|seed <n>` | Console half of Task 10 "compare two runs" |
+
+## Playing Core Relay
+
+| Control | Action |
+|---|---|
+| Click a robot (or its row, or keys 1/2/3) | Select it |
+| Click a tile | Append a BFS route from the selected robot's planned endpoint. Walls, outside clicks and unreachable tiles are rejected and the plan is unchanged. Shift-click forces a destination on a tile with a robot. |
+| Wait (W) / Undo / Clear Plan | Edit the selected robot's list only |
+| Manual plan / Broken plan | Load the manual's plan or the same plan without the Engineer waits (fixed map) |
+| Verified plan | Load the generator's winning plan (generated map) |
+| Run (Space) | Start or resume; one tick per 0.5 s |
+| Pause (Space) | Freeze the clock; the board keeps drawing and reading input |
+| Step (S) | Exactly one tick from planning or pause |
+| Reset (R) | Tick 0, initial state, plans kept and editable |
+| Fixed map / Generate / Seed | Load the training map or generate a 7 x 7 mission from the typed seed (Enter also generates) |
+| Reject: ON | Forces every replay to be rejected, to test the "100 attempts failed" branch |
+
+A blocked destination is outlined in red with its cause, the Runner wears an orange ring while carrying the core, the cart shows FROZEN once the switch is hit, and the gate is drawn as bars (closed) or an outline (open).
+
+## Project files
+
+| File | Purpose |
+|---|---|
+| `include/engine.hpp`, `src/engine.cpp` | Tasks 1-3: board helpers, BFS, command queues, `Simulation::stepTick()` |
+| `include/maze.hpp`, `src/maze.cpp` | Task 5: iterative randomized DFS maze |
+| `include/generator.hpp`, `src/generator.cpp` | Task 6: objective placement, support placement, replay validation, 100-attempt loop |
+| `include/trace.hpp` | Queue-front line shared by the console and the window |
+| `src/main.cpp` | Tasks 7-9: raylib interface |
+| `src/warmup.cpp` | Raylib warm-up |
+| `include/relay_support.hpp`, `src/relay_support.cpp` | Instructor helpers (unchanged) |
+| `docs/` | Task 4, 6 and 10 evidence, warm-up check and screenshots |
+
+## Provided starter files
 
 | File | Purpose |
 |---|---|

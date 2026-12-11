@@ -32,6 +32,10 @@ target_link_libraries(maze_test PRIVATE relay_engine)
 add_executable(generator_test tests/generator_test.cpp)
 target_link_libraries(generator_test PRIVATE relay_engine)
 
+# Task 10: console half of "compare two runs"
+add_executable(compare_run tests/compare_run.cpp)
+target_link_libraries(compare_run PRIVATE relay_engine)
+
 if(RELAY_BUILD_WINDOW)
     if(RELAY_RAYLIB_SOURCE_DIR)
         set(BUILD_EXAMPLES OFF CACHE BOOL "Build raylib examples" FORCE)

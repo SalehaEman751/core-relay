@@ -6,6 +6,7 @@
 
 #include "engine.hpp"
 #include "generator.hpp"
+#include "trace.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -15,6 +16,7 @@
 #include <deque>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace relay;
@@ -116,6 +118,8 @@ bool button(Rectangle r, const char* label, bool enabled = true, bool active = f
 // Level loading
 // ---------------------------------------------------------------------------
 
+void setPlanMessage(App& app, const std::string& text, bool error);
+
 void resetPlayback(App& app) {
     app.runStarted = false;
     app.running = false;
@@ -131,6 +135,7 @@ void loadFixed(App& app, const std::string& message) {
     app.generated = false;
     app.levelMessage = message;
     app.selected.reset();
+    setPlanMessage(app, "New level: click a robot, then a destination tile.", false);
 }
 
 void loadGenerated(App& app) {
@@ -147,6 +152,7 @@ void loadGenerated(App& app) {
     app.generation = g;
     app.generated = true;
     app.selected.reset();
+    setPlanMessage(app, "New level: click a robot, then a destination tile.", false);
     app.levelName = "Generated maze (7 x 7) - seed " + std::to_string(seed);
     app.levelMessage = "Seed " + std::to_string(seed) + " accepted on attempt " +
                        std::to_string(g.acceptedAttempt) + ". Maze: " +
@@ -521,6 +527,7 @@ void doTick(App& app) {
     const TickReport rep = app.sim.stepTick();
     app.lastTick = rep;
     std::printf("%s", describeTick(rep).c_str());
+    std::printf("%s", queueFrontsText(app.sim).c_str());
     const Level& lv = app.sim.level();
     for (const ActionReport& a : rep.actions) {
         const std::string head = "Tick " + std::to_string(rep.tick) + " | " + robotName(a.robot);

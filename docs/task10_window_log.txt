@@ -1,0 +1,436 @@
+=== Run started: Training map (5 x 5) ===
+  Engineer  B2 -> Wait -> Wait -> A2
+  Scout     B4
+  Runner    B3 -> C3 -> D3 -> E3
+Tick 1
+  Engineer:  moves A2 -> B2
+  Scout:     moves A4 -> B4
+  Runner:    moves A3 -> B3
+  Cart:      frozen at E4
+  Positions: Engineer B2, Scout B4, Runner B3, Cart E4
+  Gate: open | Core: not collected | Result: running
+  Queue fronts: Engineer Wait, Scout -, Runner C3
+Tick 2
+  Engineer:  waits at B2
+  Scout:     idle at B4 (no commands left)
+  Runner:    moves B3 -> C3
+  Cart:      frozen at E4
+  Positions: Engineer B2, Scout B4, Runner C3, Cart E4
+  Gate: open | Core: not collected | Result: running
+  Queue fronts: Engineer Wait, Scout -, Runner D3
+Tick 3
+  Engineer:  waits at B2
+  Scout:     idle at B4 (no commands left)
+  Runner:    moves C3 -> D3
+  Cart:      frozen at E4
+  Positions: Engineer B2, Scout B4, Runner D3, Cart E4
+  Gate: open | Core: collected | Result: running
+  Queue fronts: Engineer A2, Scout -, Runner E3
+Tick 4
+  Engineer:  moves B2 -> A2
+  Scout:     idle at B4 (no commands left)
+  Runner:    moves D3 -> E3
+  Cart:      stopped at E4 (core delivered)
+  Positions: Engineer A2, Scout B4, Runner E3, Cart E4
+  Gate: closed | Core: delivered | Result: DELIVERED
+  Queue fronts: Engineer -, Scout -, Runner -
+=== Run finished: DELIVERED on tick 4 ===
+=== Reset ===
+=== Run started: Training map (5 x 5) ===
+  Engineer  B2 -> A2
+  Scout     B4
+  Runner    B3 -> C3 -> D3 -> E3
+Tick 1
+  Engineer:  moves A2 -> B2
+  Scout:     moves A4 -> B4
+  Runner:    moves A3 -> B3
+  Cart:      frozen at E4
+  Positions: Engineer B2, Scout B4, Runner B3, Cart E4
+  Gate: open | Core: not collected | Result: running
+  Queue fronts: Engineer A2, Scout -, Runner C3
+Tick 2
+  Engineer:  moves B2 -> A2
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner C3
+Tick 3
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner C3
+Tick 4
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner C3
+Tick 5
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner C3
+Tick 6
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner C3
+Tick 7
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner C3
+Tick 8
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner C3
+Tick 9
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner C3
+Tick 10
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner C3
+Tick 11
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner C3
+Tick 12
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: FAILED
+  Queue fronts: Engineer -, Scout -, Runner C3
+=== Run finished: FAILED - core not delivered by tick 12 ===
+=== Reset ===
+Plan Engineer: B2
+Plan Engineer: B2 -> Wait -> A2
+=== Run started: Training map (5 x 5) ===
+  Engineer  B2 -> Wait -> A2
+  Scout     B4
+  Runner    B3 -> C3 -> D3 -> E3
+Tick 1
+  Engineer:  moves A2 -> B2
+  Scout:     moves A4 -> B4
+  Runner:    moves A3 -> B3
+  Cart:      frozen at E4
+  Positions: Engineer B2, Scout B4, Runner B3, Cart E4
+  Gate: open | Core: not collected | Result: running
+  Queue fronts: Engineer Wait, Scout -, Runner C3
+Tick 2
+  Engineer:  waits at B2
+  Scout:     idle at B4 (no commands left)
+  Runner:    moves B3 -> C3
+  Cart:      frozen at E4
+  Positions: Engineer B2, Scout B4, Runner C3, Cart E4
+  Gate: open | Core: not collected | Result: running
+  Queue fronts: Engineer A2, Scout -, Runner D3
+Tick 3
+  Engineer:  moves B2 -> A2
+  Scout:     idle at B4 (no commands left)
+  Runner:    moves C3 -> D3
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner D3, Cart E4
+  Gate: closed | Core: collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner E3
+Tick 4
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    moves D3 -> E3
+  Cart:      stopped at E4 (core delivered)
+  Positions: Engineer A2, Scout B4, Runner E3, Cart E4
+  Gate: closed | Core: delivered | Result: DELIVERED
+  Queue fronts: Engineer -, Scout -, Runner -
+=== Run finished: DELIVERED on tick 4 ===
+=== Reset ===
+=== Run started: Training map (5 x 5) ===
+  Engineer  B2 -> Wait -> A2
+  Scout     B4
+  Runner    B3 -> C3 -> D3 -> E3
+Tick 1
+  Engineer:  moves A2 -> B2
+  Scout:     moves A4 -> B4
+  Runner:    moves A3 -> B3
+  Cart:      frozen at E4
+  Positions: Engineer B2, Scout B4, Runner B3, Cart E4
+  Gate: open | Core: not collected | Result: running
+  Queue fronts: Engineer Wait, Scout -, Runner C3
+Tick 2
+  Engineer:  waits at B2
+  Scout:     idle at B4 (no commands left)
+  Runner:    moves B3 -> C3
+  Cart:      frozen at E4
+  Positions: Engineer B2, Scout B4, Runner C3, Cart E4
+  Gate: open | Core: not collected | Result: running
+  Queue fronts: Engineer A2, Scout -, Runner D3
+Tick 3
+  Engineer:  moves B2 -> A2
+  Scout:     idle at B4 (no commands left)
+  Runner:    moves C3 -> D3
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner D3, Cart E4
+  Gate: closed | Core: collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner E3
+Tick 4
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    moves D3 -> E3
+  Cart:      stopped at E4 (core delivered)
+  Positions: Engineer A2, Scout B4, Runner E3, Cart E4
+  Gate: closed | Core: delivered | Result: DELIVERED
+  Queue fronts: Engineer -, Scout -, Runner -
+=== Run finished: DELIVERED on tick 4 ===
+Seed 2026: accepted on attempt 1 of 100
+  Maze checks: 9 rooms visited, 8 passages carved, 17 floor tiles reachable by BFS
+#######
+#.#...#
+#.###.#
+#...#.#
+###.#.#
+#.....#
+#######
+  Runner B4, gate E6, core F6, exit E2, cart parking D2
+  Engineer B2 -> plate B3, Scout B6 -> switch C6
+  Winning plan (Scout delay 0, delivered on tick 11):
+    Engineer: B3
+    Scout:    C6
+    Runner:   C4 -> D4 -> D5 -> D6 -> E6 -> F6 -> F5 -> F4 -> F3 -> F2 -> E2
+=== Run started: Generated maze (7 x 7) - seed 2026 ===
+  Engineer  B3
+  Scout     C6
+  Runner    C4 -> D4 -> D5 -> D6 -> E6 -> F6 -> F5 -> F4 -> F3 -> F2 -> E2
+Tick 1
+  Engineer:  moves B2 -> B3
+  Scout:     moves B6 -> C6
+  Runner:    moves B4 -> C4
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner C4, Cart D2
+  Gate: open | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner D4
+Tick 2
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves C4 -> D4
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner D4, Cart D2
+  Gate: open | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner D5
+Tick 3
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves D4 -> D5
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner D5, Cart D2
+  Gate: open | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner D6
+Tick 4
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves D5 -> D6
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner D6, Cart D2
+  Gate: open | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner E6
+Tick 5
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves D6 -> E6
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner E6, Cart D2
+  Gate: open | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner F6
+Tick 6
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves E6 -> F6
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner F6, Cart D2
+  Gate: open | Core: collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner F5
+Tick 7
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves F6 -> F5
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner F5, Cart D2
+  Gate: open | Core: collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner F4
+Tick 8
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves F5 -> F4
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner F4, Cart D2
+  Gate: open | Core: collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner F3
+Tick 9
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves F4 -> F3
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner F3, Cart D2
+  Gate: open | Core: collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner F2
+Tick 10
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves F3 -> F2
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner F2, Cart D2
+  Gate: open | Core: collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner E2
+Tick 11
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves F2 -> E2
+  Cart:      stopped at D2 (core delivered)
+  Positions: Engineer B3, Scout C6, Runner E2, Cart D2
+  Gate: open | Core: delivered | Result: DELIVERED
+  Queue fronts: Engineer -, Scout -, Runner -
+=== Run finished: DELIVERED on tick 11 ===
+=== Reset ===
+=== Run started: Generated maze (7 x 7) - seed 2026 ===
+  Engineer  B3
+  Scout     C6
+  Runner    C4 -> D4 -> D5 -> D6 -> E6 -> F6 -> F5 -> F4 -> F3 -> F2 -> E2
+Tick 1
+  Engineer:  moves B2 -> B3
+  Scout:     moves B6 -> C6
+  Runner:    moves B4 -> C4
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner C4, Cart D2
+  Gate: open | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner D4
+Tick 2
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves C4 -> D4
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner D4, Cart D2
+  Gate: open | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner D5
+Tick 3
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves D4 -> D5
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner D5, Cart D2
+  Gate: open | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner D6
+Tick 4
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves D5 -> D6
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner D6, Cart D2
+  Gate: open | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner E6
+Tick 5
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves D6 -> E6
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner E6, Cart D2
+  Gate: open | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner F6
+Tick 6
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves E6 -> F6
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner F6, Cart D2
+  Gate: open | Core: collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner F5
+Tick 7
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves F6 -> F5
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner F5, Cart D2
+  Gate: open | Core: collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner F4
+Tick 8
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves F5 -> F4
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner F4, Cart D2
+  Gate: open | Core: collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner F3
+Tick 9
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves F4 -> F3
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner F3, Cart D2
+  Gate: open | Core: collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner F2
+Tick 10
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves F3 -> F2
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner F2, Cart D2
+  Gate: open | Core: collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner E2
+Tick 11
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves F2 -> E2
+  Cart:      stopped at D2 (core delivered)
+  Positions: Engineer B3, Scout C6, Runner E2, Cart D2
+  Gate: open | Core: delivered | Result: DELIVERED
+  Queue fronts: Engineer -, Scout -, Runner -
+=== Run finished: DELIVERED on tick 11 ===
+Seed 2026: accepted on attempt 1 of 100
+  Maze checks: 9 rooms visited, 8 passages carved, 17 floor tiles reachable by BFS
+#######
+#.#...#
+#.###.#
+#...#.#
+###.#.#
+#.....#
+#######
+  Runner B4, gate E6, core F6, exit E2, cart parking D2
+  Engineer B2 -> plate B3, Scout B6 -> switch C6
+  Winning plan (Scout delay 0, delivered on tick 11):
+    Engineer: B3
+    Scout:    C6
+    Runner:   C4 -> D4 -> D5 -> D6 -> E6 -> F6 -> F5 -> F4 -> F3 -> F2 -> E2
+Plan Engineer: B3 -> B4 -> C4 -> D4 -> D5 -> D6 -> E6 -> F6 -> F5 -> F4 -> F3 -> F2
+Seed 2026: FAILED after 100 attempts - falling back to the fixed map

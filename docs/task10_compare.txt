@@ -1,0 +1,199 @@
+Task 10 - Compare two runs (console compare_run vs raylib window)
+
+Each comparison covers every tick's actions, positions, cart, gate, core,
+result and the three queue fronts.
+
+  Manual plan: IDENTICAL (4 ticks)
+  Broken plan (no Engineer waits): IDENTICAL (12 ticks)
+  Repaired plan, entered with the mouse: IDENTICAL (4 ticks)
+  Repaired plan, with Pause 5 s + Step: IDENTICAL (4 ticks)
+  Seed 2026 verified plan: IDENTICAL (11 ticks)
+  Seed 2026 again after Reset: IDENTICAL (11 ticks)
+
+===== Console: compare_run broken =====
+Tick 1
+  Engineer:  moves A2 -> B2
+  Scout:     moves A4 -> B4
+  Runner:    moves A3 -> B3
+  Cart:      frozen at E4
+  Positions: Engineer B2, Scout B4, Runner B3, Cart E4
+  Gate: open | Core: not collected | Result: running
+  Queue fronts: Engineer A2, Scout -, Runner C3
+Tick 2
+  Engineer:  moves B2 -> A2
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner C3
+Tick 3
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner C3
+Tick 4
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner C3
+Tick 5
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner C3
+Tick 6
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner C3
+Tick 7
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner C3
+Tick 8
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner C3
+Tick 9
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner C3
+Tick 10
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner C3
+Tick 11
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner C3
+Tick 12
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: FAILED
+  Queue fronts: Engineer -, Scout -, Runner C3
+
+===== Console: compare_run seed 2026 =====
+Tick 1
+  Engineer:  moves B2 -> B3
+  Scout:     moves B6 -> C6
+  Runner:    moves B4 -> C4
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner C4, Cart D2
+  Gate: open | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner D4
+Tick 2
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves C4 -> D4
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner D4, Cart D2
+  Gate: open | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner D5
+Tick 3
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves D4 -> D5
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner D5, Cart D2
+  Gate: open | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner D6
+Tick 4
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves D5 -> D6
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner D6, Cart D2
+  Gate: open | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner E6
+Tick 5
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves D6 -> E6
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner E6, Cart D2
+  Gate: open | Core: not collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner F6
+Tick 6
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves E6 -> F6
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner F6, Cart D2
+  Gate: open | Core: collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner F5
+Tick 7
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves F6 -> F5
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner F5, Cart D2
+  Gate: open | Core: collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner F4
+Tick 8
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves F5 -> F4
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner F4, Cart D2
+  Gate: open | Core: collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner F3
+Tick 9
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves F4 -> F3
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner F3, Cart D2
+  Gate: open | Core: collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner F2
+Tick 10
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves F3 -> F2
+  Cart:      frozen at D2
+  Positions: Engineer B3, Scout C6, Runner F2, Cart D2
+  Gate: open | Core: collected | Result: running
+  Queue fronts: Engineer -, Scout -, Runner E2
+Tick 11
+  Engineer:  idle at B3 (no commands left)
+  Scout:     idle at C6 (no commands left)
+  Runner:    moves F2 -> E2
+  Cart:      stopped at D2 (core delivered)
+  Positions: Engineer B3, Scout C6, Runner E2, Cart D2
+  Gate: open | Core: delivered | Result: DELIVERED
+  Queue fronts: Engineer -, Scout -, Runner -
