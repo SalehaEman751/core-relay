@@ -80,6 +80,40 @@ std::optional<std::vector<Cell>> findPath(
     return route;
 }
 
+std::vector<Cell> reachableCells(const Level& level, Cell start, std::optional<Cell> blocked) {
+    auto open = [&](Cell c) {
+        if (!inBounds(level, c)) return false;
+        if (isWall(level, c)) return false;
+        if (blocked && *blocked == c) return false;
+        return true;
+    };
+
+    std::vector<Cell> order;
+    if (!open(start)) return order;
+
+    const int rows = levelRows(level);
+    const int cols = levelCols(level);
+    std::vector<std::vector<bool>> visited(rows, std::vector<bool>(cols, false));
+    const int dr[4] = {-1, 0, 1, 0};
+    const int dc[4] = {0, 1, 0, -1};
+
+    std::queue<Cell> frontier;
+    visited[start.row][start.col] = true;
+    frontier.push(start);
+    while (!frontier.empty()) {
+        Cell current = frontier.front();
+        frontier.pop();
+        order.push_back(current);
+        for (int d = 0; d < 4; ++d) {
+            Cell next{current.row + dr[d], current.col + dc[d]};
+            if (!open(next) || visited[next.row][next.col]) continue;
+            visited[next.row][next.col] = true;
+            frontier.push(next);
+        }
+    }
+    return order;
+}
+
 } // namespace relay
 
 // ===========================================================================

@@ -40,6 +40,13 @@ std::optional<std::vector<Cell>> findPath(
     const Level& level, Cell start, Cell goal,
     std::optional<Cell> blocked = std::nullopt);
 
+// BFS flood fill: every floor cell reachable from start (start included),
+// in BFS order (up, right, down, left). Empty if start is a wall or outside
+// the board. 'blocked' is treated as a wall (Task 5 verification and Task 6
+// support placement use this).
+std::vector<Cell> reachableCells(
+    const Level& level, Cell start, std::optional<Cell> blocked = std::nullopt);
+
 // ---------------------------------------------------------------------------
 // Task 2: editable command lists and FIFO command queues
 // ---------------------------------------------------------------------------
