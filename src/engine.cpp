@@ -1,7 +1,9 @@
 #include "engine.hpp"
 
 #include <algorithm>
+#include <cstdlib>
 #include <queue>
+#include <utility>
 
 namespace relay {
 
@@ -74,6 +76,153 @@ std::optional<std::vector<Cell>> findPath(
     }
     std::reverse(route.begin(), route.end());
     return route;
+}
+
+} // namespace relay
+
+// ===========================================================================
+// Task 2: editable command lists and FIFO command queues
+// ===========================================================================
+
+namespace relay {
+
+namespace {
+int idx(Robot r) { return static_cast<int>(r); }
+} // namespace
+
+const char* robotName(Robot r) {
+    switch (r) {
+        case Robot::Engineer: return "Engineer";
+        case Robot::Scout: return "Scout";
+        case Robot::Runner: return "Runner";
+    }
+    return "?";
+}
+
+Simulation::Simulation(Level level)
+    : level_(std::move(level)),
+      positions_{level_.engineer, level_.scout, level_.runner},
+      cart_(level_.cartParking) {}
+
+std::vector<Plans::Command>& Simulation::planOf(Robot r) {
+    switch (r) {
+        case Robot::Engineer: return plans_.engineer;
+        case Robot::Scout: return plans_.scout;
+        default: return plans_.runner;
+    }
+}
+
+const std::vector<Plans::Command>& Simulation::planOf(Robot r) const {
+    switch (r) {
+        case Robot::Engineer: return plans_.engineer;
+        case Robot::Scout: return plans_.scout;
+        default: return plans_.runner;
+    }
+}
+
+void Simulation::setPlans(const Plans& plans) { plans_ = plans; }
+
+Plans Simulation::plans() const { return plans_; }
+
+Cell Simulation::plannedEnd(Robot r) const {
+    Cell end = (r == Robot::Engineer) ? level_.engineer
+             : (r == Robot::Scout)    ? level_.scout
+                                      : level_.runner;
+    for (const Plans::Command& cmd : planOf(r)) {
+        if (cmd) end = *cmd; // a Wait leaves the position unchanged
+    }
+    return end;
+}
+
+PlanResult Simulation::appendRoute(Robot r, Cell goal) {
+    if (!inBounds(level_, goal)) return {false, "target is outside the board"};
+    if (isWall(level_, goal)) return {false, cellName(goal) + " is a wall"};
+
+    auto route = findPath(level_, plannedEnd(r), goal); // planning ignores the gate
+    if (!route) return {false, cellName(goal) + " is unreachable"};
+
+    for (Cell step : *route) planOf(r).push_back(step);
+    return {true, ""};
+}
+
+void Simulation::appendWait(Robot r) { planOf(r).push_back(std::nullopt); }
+
+bool Simulation::undoLast(Robot r) {
+    if (planOf(r).empty()) return false;
+    planOf(r).pop_back();
+    return true;
+}
+
+void Simulation::clearPlan(Robot r) { planOf(r).clear(); }
+
+void Simulation::startRun() {
+    for (Robot r : {Robot::Engineer, Robot::Scout, Robot::Runner}) {
+        const auto& list = planOf(r);
+        queues_[idx(r)] = std::deque<Plans::Command>(list.begin(), list.end());
+    }
+}
+
+const std::deque<Plans::Command>& Simulation::queue(Robot r) const { return queues_[idx(r)]; }
+
+Cell Simulation::position(Robot r) const { return positions_[idx(r)]; }
+
+bool Simulation::gateOpen() const {
+    return positions_[idx(Robot::Engineer)] == level_.plate;
+}
+
+std::string Simulation::blockedReason(Robot r, Cell target) const {
+    const Cell from = positions_[idx(r)];
+    if (std::abs(target.row - from.row) + std::abs(target.col - from.col) != 1) {
+        return "not adjacent";
+    }
+    if (!inBounds(level_, target)) return "outside the board";
+    if (isWall(level_, target)) return "wall";
+    if (target == level_.gate && !gateOpen()) return "closed gate";
+    for (Robot other : {Robot::Engineer, Robot::Scout, Robot::Runner}) {
+        if (other != r && positions_[idx(other)] == target) {
+            return std::string("occupied by ") + robotName(other);
+        }
+    }
+    if (cart_ == target) return "occupied by cart";
+    return "";
+}
+
+void Simulation::applyTileEffects(Robot r, Cell target) {
+    if (r == Robot::Scout && target == level_.switchTile) cartFrozen_ = true;
+    if (r == Robot::Runner) {
+        if (target == level_.core) hasCore_ = true;
+        if (target == level_.exit && hasCore_) delivered_ = true;
+    }
+    // Engineer on the plate needs no flag: gateOpen() reads its position.
+}
+
+ActionReport Simulation::executeFront(Robot r) {
+    auto& q = queues_[idx(r)];
+    const Cell from = positions_[idx(r)];
+    ActionReport report{r, ActionKind::Idle, from, from, ""};
+
+    if (q.empty()) return report; // empty: stay on the current tile
+
+    const Plans::Command cmd = q.front();
+    if (!cmd) { // Wait: stay one tick, remove it
+        q.pop_front();
+        report.kind = ActionKind::Waited;
+        return report;
+    }
+
+    report.target = *cmd;
+    const std::string reason = blockedReason(r, *cmd);
+    if (!reason.empty()) { // blocked: stay, keep the Move for retry
+        report.kind = ActionKind::Blocked;
+        report.reason = reason;
+        return report;
+    }
+
+    q.pop_front(); // legal: move now and apply tile effects immediately
+    positions_[idx(r)] = *cmd;
+    report.kind = ActionKind::Moved;
+    applyTileEffects(r, *cmd);
+    return report;
 }
 
 } // namespace relay

@@ -16,6 +16,9 @@ target_link_libraries(relay_engine PUBLIC relay_support)
 add_executable(engine_test tests/engine_test.cpp)
 target_link_libraries(engine_test PRIVATE relay_engine)
 
+add_executable(queue_test tests/queue_test.cpp)
+target_link_libraries(queue_test PRIVATE relay_engine)
+
 if(RELAY_BUILD_WINDOW)
     if(RELAY_RAYLIB_SOURCE_DIR)
         set(BUILD_EXAMPLES OFF CACHE BOOL "Build raylib examples" FORCE)
