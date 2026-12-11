@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <deque>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -61,6 +62,11 @@ struct App {
     bool seedFocused = false;
     bool forceReject = false;        // tests the exhaustion branch of Task 6
     std::string levelMessage = "Fixed training map loaded.";
+
+    // Task 8: planning
+    std::optional<Robot> selected;
+    std::string planMessage = "Click a robot, then click a destination tile.";
+    bool planMessageIsError = false;
 };
 
 int tileSize(const Level& lv) {
@@ -105,6 +111,7 @@ void loadFixed(App& app, const std::string& message) {
     app.levelName = "Training map (5 x 5)";
     app.generated = false;
     app.levelMessage = message;
+    app.selected.reset();
 }
 
 void loadGenerated(App& app) {
@@ -119,6 +126,7 @@ void loadGenerated(App& app) {
     app.sim = Simulation(g.level);
     app.generation = g;
     app.generated = true;
+    app.selected.reset();
     app.levelName = "Generated maze (7 x 7) - seed " + std::to_string(seed);
     app.levelMessage = "Seed " + std::to_string(seed) + " accepted on attempt " +
                        std::to_string(g.acceptedAttempt) + ". Maze: " +
@@ -199,7 +207,14 @@ void drawBoard(const App& app) {
                      label, sim.cartFrozen() ? DARKBLUE : WHITE);
     }
 
-    // Robots: labelled circles. The Runner shows an orange ring while carrying the core.
+}
+
+// Robots: labelled circles. The Runner shows an orange ring while carrying the core.
+// Drawn after the planned routes so the lines pass underneath.
+void drawRobots(const App& app) {
+    const Simulation& sim = app.sim;
+    const Level& lv = sim.level();
+    const int t = tileSize(lv);
     for (int i = 0; i < robotCount; ++i) {
         const Robot rb = static_cast<Robot>(i);
         const Vector2 c = tileCenter(lv, sim.position(rb));
@@ -268,6 +283,174 @@ void drawLevelControls(App& app) {
              app.levelMessage.find("FAILED") != std::string::npos ? RED : DARKGRAY);
 }
 
+
+// ---------------------------------------------------------------------------
+// Planning with the mouse (Task 8)
+// ---------------------------------------------------------------------------
+
+// Pixel -> cell. Empty when the click is outside the board.
+std::optional<Cell> cellAt(const Level& lv, Vector2 p) {
+    const float t = static_cast<float>(tileSize(lv));
+    const float x = p.x - boardX;   // subtract the board origin
+    const float y = p.y - boardY;
+    if (x < 0 || y < 0 || x >= t * levelCols(lv) || y >= t * levelRows(lv)) return std::nullopt;
+    // Divide by the tile size and round down: horizontal -> column, vertical -> row.
+    return Cell{static_cast<int>(std::floor(y / t)), static_cast<int>(std::floor(x / t))};
+}
+
+std::optional<Robot> robotAt(const Simulation& sim, Cell c) {
+    for (int i = 0; i < robotCount; ++i)
+        if (sim.position(static_cast<Robot>(i)) == c) return static_cast<Robot>(i);
+    return std::nullopt;
+}
+
+void setPlanMessage(App& app, const std::string& text, bool error) {
+    app.planMessage = text;
+    app.planMessageIsError = error;
+}
+
+bool canEditPlans(const App& app);
+
+void handleBoardClick(App& app) {
+    if (!IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) return;
+    const std::optional<Cell> cell = cellAt(app.sim.level(), GetMousePosition());
+    if (!cell) return; // outside the board: ignore
+
+    const std::optional<Robot> hit = robotAt(app.sim, *cell);
+    const bool forceDestination = IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT);
+    // Clicking a robot selects it. Clicking the selected robot's own tile (or
+    // Shift-clicking) is treated as a destination instead.
+    if (hit && !forceDestination && (!app.selected || *hit != *app.selected)) {
+        app.selected = hit;
+        setPlanMessage(app, std::string(robotName(*hit)) + " selected. Click a destination tile.", false);
+        return;
+    }
+    if (!app.selected) {
+        setPlanMessage(app, "Select a robot first.", true);
+        return;
+    }
+    if (!canEditPlans(app)) {
+        setPlanMessage(app, "Plans are locked during a run. Press Reset to edit.", true);
+        return;
+    }
+    const Robot r = *app.selected;
+    const std::size_t before = app.sim.planOf(r).size();
+    const Cell from = app.sim.plannedEnd(r);
+    const PlanResult res = app.sim.appendRoute(r, *cell);
+    if (!res.ok) {
+        setPlanMessage(app, std::string(robotName(r)) + ": " + res.message + " - plan unchanged.", true);
+        std::printf("Plan %s -> %s rejected: %s\n", robotName(r), cellName(*cell).c_str(), res.message.c_str());
+        return;
+    }
+    const std::size_t added = app.sim.planOf(r).size() - before;
+    setPlanMessage(app, std::string(robotName(r)) + ": " + std::to_string(added) + " move(s) " + cellName(from) +
+                            " -> " + cellName(*cell) + ".", false);
+    std::printf("Plan %s: %s\n", robotName(r), planToText(app.sim.planOf(r)).c_str());
+}
+
+void loadPlan(App& app, const Plans& plans, const std::string& name) {
+    app.sim.setPlans(plans);
+    setPlanMessage(app, name + " loaded.", false);
+}
+
+void drawPlanControls(App& app) {
+    const bool editable = canEditPlans(app);
+    const bool hasSel = app.selected.has_value();
+    DrawText("Plan", panelX, 180, 18, GRAY);
+    const float y = 200;
+    if ((button({panelX, y, 80, 34}, "Wait", editable && hasSel) || (IsKeyPressed(KEY_W) && editable && hasSel))) {
+        app.sim.appendWait(*app.selected);
+        setPlanMessage(app, std::string(robotName(*app.selected)) + ": Wait appended.", false);
+    }
+    if (button({panelX + 88, y, 80, 34}, "Undo", editable && hasSel)) {
+        if (!app.sim.undoLast(*app.selected)) setPlanMessage(app, "Nothing to undo.", true);
+    }
+    if (button({panelX + 176, y, 110, 34}, "Clear Plan", editable && hasSel)) {
+        app.sim.clearPlan(*app.selected); // only the selected robot's list
+        setPlanMessage(app, std::string(robotName(*app.selected)) + " plan cleared.", false);
+    }
+    if (app.generated) {
+        if (button({panelX + 294, y, 150, 34}, "Verified plan", editable))
+            loadPlan(app, app.generation.winningPlan, "Generator's verified plan");
+    } else {
+        if (button({panelX + 294, y, 130, 34}, "Manual plan", editable)) loadPlan(app, trainingPlan(), "Manual plan");
+        if (button({panelX + 432, y, 130, 34}, "Broken plan", editable)) {
+            Plans broken = trainingPlan();
+            broken.engineer = {Cell{1, 1}, Cell{1, 0}}; // both Engineer waits removed
+            loadPlan(app, broken, "Broken plan (no Engineer waits)");
+        }
+    }
+    for (int i = 0; i < robotCount; ++i)
+        if (IsKeyPressed(KEY_ONE + i)) app.selected = static_cast<Robot>(i);
+
+    DrawText(app.planMessage.c_str(), panelX, 242, 16, app.planMessageIsError ? RED : DARKGRAY);
+}
+
+void drawRoutes(const App& app) {
+    const Simulation& sim = app.sim;
+    const Level& lv = sim.level();
+    const float t = static_cast<float>(tileSize(lv));
+    for (int i = 0; i < robotCount; ++i) {
+        const Robot rb = static_cast<Robot>(i);
+        const bool sel = app.selected && *app.selected == rb;
+        const Vector2 offset{(i - 1) * t * 0.09f, (i - 1) * t * 0.09f}; // keep overlapping routes apart
+        const Color col = Fade(robotColors[i], sel ? 0.95f : 0.5f);
+        Cell at = i == 0 ? lv.engineer : i == 1 ? lv.scout : lv.runner;
+        for (const Plans::Command& cmd : sim.planOf(rb)) {
+            if (!cmd) continue;
+            Vector2 a = tileCenter(lv, at), b = tileCenter(lv, *cmd);
+            a = {a.x + offset.x, a.y + offset.y};
+            b = {b.x + offset.x, b.y + offset.y};
+            DrawLineEx(a, b, sel ? 6.0f : 3.0f, col);
+            DrawCircleV(b, sel ? 7.0f : 4.0f, col);
+            at = *cmd;
+        }
+        if (sel) {
+            // Highlight the selected robot and its planned endpoint.
+            const Vector2 c = tileCenter(lv, sim.position(rb));
+            DrawRing(c, t * 0.34f, t * 0.40f, 0, 360, 36, GOLD);
+            const Rectangle end = tileRect(lv, sim.plannedEnd(rb));
+            DrawRectangleLinesEx({end.x + 3, end.y + 3, end.width - 6, end.height - 6}, 3, robotColors[i]);
+        }
+    }
+}
+
+// One command row per robot: plan chips (or the live queue during a run).
+void drawCommandRows(App& app) {
+    const Simulation& sim = app.sim;
+    float y = 272;
+    for (int i = 0; i < robotCount; ++i) {
+        const Robot rb = static_cast<Robot>(i);
+        const bool sel = app.selected && *app.selected == rb;
+        const Rectangle row{panelX - 6, y - 4, screenW - panelX - 4, 76};
+        if (sel) DrawRectangleRec(row, Color{255, 245, 200, 255});
+        if (CheckCollisionPointRec(GetMousePosition(), row) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+            app.selected = rb;
+        DrawCircle(panelX + 10, static_cast<int>(y + 10), 9, robotColors[i]);
+        DrawText(TextFormat("%s  %s -> %s", robotName(rb), cellName(sim.position(rb)).c_str(),
+                            cellName(sim.plannedEnd(rb)).c_str()),
+                 panelX + 26, static_cast<int>(y + 1), 18, BLACK);
+        DrawText(TextFormat("%d command(s)", static_cast<int>(sim.planOf(rb).size())), panelX + 400,
+                 static_cast<int>(y + 3), 16, GRAY);
+
+        const std::vector<Plans::Command>& list = sim.planOf(rb);
+        const int perLine = 11;
+        for (int k = 0; k < static_cast<int>(list.size()) && k < 2 * perLine; ++k) {
+            const Rectangle chip{panelX + 26.0f + (k % perLine) * 48.0f, y + 24 + (k / perLine) * 26.0f, 44, 23};
+            DrawRectangleRec(chip, list[k] ? Color{230, 236, 245, 255} : Color{240, 240, 240, 255});
+            DrawRectangleLinesEx(chip, 1, Fade(robotColors[i], 0.8f));
+            centeredText(list[k] ? cellName(*list[k]).c_str() : "Wait", {chip.x + 22, chip.y + 12}, 14, BLACK);
+        }
+        if (list.size() > 2u * perLine)
+            DrawText(TextFormat("+%d", static_cast<int>(list.size()) - 2 * perLine), panelX + 560,
+                     static_cast<int>(y + 50), 16, GRAY);
+        if (list.empty()) DrawText("(no commands - robot stays put)", panelX + 26, static_cast<int>(y + 28), 16, GRAY);
+        y += 82;
+    }
+}
+
+bool canEditPlans(const App&) { return true; }
+
 } // namespace
 
 int main() {
@@ -280,9 +463,14 @@ int main() {
     while (!WindowShouldClose()) {
         BeginDrawing();
         ClearBackground(RAYWHITE);
+        handleBoardClick(app);
         drawBoard(app);
+        drawRoutes(app);
+        drawRobots(app);
         drawStatus(app);
         drawLevelControls(app);
+        drawPlanControls(app);
+        drawCommandRows(app);
         EndDrawing();
         std::fflush(stdout);
     }
