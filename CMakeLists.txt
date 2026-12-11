@@ -41,4 +41,8 @@ if(RELAY_BUILD_WINDOW)
     endif()
     add_executable(core_relay src/main.cpp)
     target_link_libraries(core_relay PRIVATE relay_engine raylib)
+
+    # Raylib warm-up: 5 x 5 practice grid with Step, Run and Pause
+    add_executable(warmup src/warmup.cpp)
+    target_link_libraries(warmup PRIVATE raylib)
 endif()

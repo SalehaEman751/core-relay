@@ -1,0 +1,21 @@
+Raylib warm-up completion check (warmup.exe driven by real mouse clicks)
+
+Steps: click A1, click E5, click outside the board, Run for ~2.5 s, Pause,
+wait 5 s, Step once. Console lines printed by warmup:
+
+[2.16s] select row 0 col 0 (A1)
+[2.78s] select row 4 col 4 (E5)
+[3.93s] run
+[4.44s] run tick -> 1
+[4.94s] run tick -> 2
+[5.44s] run tick -> 3
+[5.94s] run tick -> 4
+[6.44s] run tick -> 5
+[6.51s] pause at tick 5
+[12.08s] step tick -> 6
+
+Results
+- First tile A1 and last tile E5 highlight correctly (screenshots/warm_first.png, warm_last.png).
+- Click outside the board: no selection change (no "select" line, E5 stays selected).
+- Run from 3.93 s to 6.51 s (2.58 s): 5 increments, one every 0.50 s.
+- Paused 5.57 s: counter stayed at 5. Step once: 5 -> 6 (screenshots/warm_step.png).
