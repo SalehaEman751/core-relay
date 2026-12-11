@@ -22,6 +22,9 @@ target_link_libraries(queue_test PRIVATE relay_engine)
 add_executable(tick_test tests/tick_test.cpp)
 target_link_libraries(tick_test PRIVATE relay_engine)
 
+add_executable(trace_missions tests/trace_missions.cpp)
+target_link_libraries(trace_missions PRIVATE relay_engine)
+
 if(RELAY_BUILD_WINDOW)
     if(RELAY_RAYLIB_SOURCE_DIR)
         set(BUILD_EXAMPLES OFF CACHE BOOL "Build raylib examples" FORCE)

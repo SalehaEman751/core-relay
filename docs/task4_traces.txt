@@ -1,0 +1,207 @@
+============================================================
+1. SUCCESSFUL PLAN (the plan from the manual)
+============================================================
+Engineer: B2 -> Wait -> Wait -> A2
+Scout:    B4
+Runner:   B3 -> C3 -> D3 -> E3
+
+Tick 1
+  Engineer:  moves A2 -> B2
+  Scout:     moves A4 -> B4
+  Runner:    moves A3 -> B3
+  Cart:      frozen at E4
+  Positions: Engineer B2, Scout B4, Runner B3, Cart E4
+  Gate: open | Core: not collected | Result: running
+Tick 2
+  Engineer:  waits at B2
+  Scout:     idle at B4 (no commands left)
+  Runner:    moves B3 -> C3
+  Cart:      frozen at E4
+  Positions: Engineer B2, Scout B4, Runner C3, Cart E4
+  Gate: open | Core: not collected | Result: running
+Tick 3
+  Engineer:  waits at B2
+  Scout:     idle at B4 (no commands left)
+  Runner:    moves C3 -> D3
+  Cart:      frozen at E4
+  Positions: Engineer B2, Scout B4, Runner D3, Cart E4
+  Gate: open | Core: collected | Result: running
+Tick 4
+  Engineer:  moves B2 -> A2
+  Scout:     idle at B4 (no commands left)
+  Runner:    moves D3 -> E3
+  Cart:      stopped at E4 (core delivered)
+  Positions: Engineer A2, Scout B4, Runner E3, Cart E4
+  Gate: closed | Core: delivered | Result: DELIVERED
+
+Prediction (board after each tick) vs observed trace: MATCH
+Outcome: DELIVERED on tick 4
+Result:   PASS (matches expectation)
+
+============================================================
+2. FAILED PLAN (both Engineer waits removed)
+============================================================
+Engineer: B2 -> A2
+Scout:    B4
+Runner:   B3 -> C3 -> D3 -> E3
+
+Prediction: first blocked tick = 2; the Runner's queue front stays C3 (closed gate).
+
+Tick 1
+  Engineer:  moves A2 -> B2
+  Scout:     moves A4 -> B4
+  Runner:    moves A3 -> B3
+  Cart:      frozen at E4
+  Positions: Engineer B2, Scout B4, Runner B3, Cart E4
+  Gate: open | Core: not collected | Result: running
+Tick 2
+  Engineer:  moves B2 -> A2
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+Tick 3
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+Tick 4
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+Tick 5
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+Tick 6
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+Tick 7
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+Tick 8
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+Tick 9
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+Tick 10
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+Tick 11
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: running
+Tick 12
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    tries C3 from B3: BLOCKED (closed gate)
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner B3, Cart E4
+  Gate: closed | Core: not collected | Result: FAILED
+
+Observed: first blocked tick = 2 (closed gate); Runner queue front = C3
+Outcome: FAILED on tick 12
+Result:   PASS (matches expectation)
+
+============================================================
+3. REPAIRED PLAN (fewest Engineer waits)
+============================================================
+Waits inserted after B2 | outcome
+  0 wait(s): B2 -> A2  =>  FAILED on tick 12
+  1 wait(s): B2 -> Wait -> A2  =>  DELIVERED on tick 4
+  2 wait(s): B2 -> Wait -> Wait -> A2  =>  DELIVERED on tick 4
+  3 wait(s): B2 -> Wait -> Wait -> Wait -> A2  =>  DELIVERED on tick 4
+
+Fewest waits that restore success: 1
+
+Repaired Engineer plan: B2 -> Wait -> A2
+
+Tick 1
+  Engineer:  moves A2 -> B2
+  Scout:     moves A4 -> B4
+  Runner:    moves A3 -> B3
+  Cart:      frozen at E4
+  Positions: Engineer B2, Scout B4, Runner B3, Cart E4
+  Gate: open | Core: not collected | Result: running
+Tick 2
+  Engineer:  waits at B2
+  Scout:     idle at B4 (no commands left)
+  Runner:    moves B3 -> C3
+  Cart:      frozen at E4
+  Positions: Engineer B2, Scout B4, Runner C3, Cart E4
+  Gate: open | Core: not collected | Result: running
+Tick 3
+  Engineer:  moves B2 -> A2
+  Scout:     idle at B4 (no commands left)
+  Runner:    moves C3 -> D3
+  Cart:      frozen at E4
+  Positions: Engineer A2, Scout B4, Runner D3, Cart E4
+  Gate: closed | Core: collected | Result: running
+Tick 4
+  Engineer:  idle at A2 (no commands left)
+  Scout:     idle at B4 (no commands left)
+  Runner:    moves D3 -> E3
+  Cart:      stopped at E4 (core delivered)
+  Positions: Engineer A2, Scout B4, Runner E3, Cart E4
+  Gate: closed | Core: delivered | Result: DELIVERED
+
+Outcome: DELIVERED on tick 4
+Result:   PASS (matches expectation)
+
+============================================================
+4. ADDITIONAL CHECKS (each starts from the original successful plan)
+============================================================
+Check A: Clear the Scout plan
+Expected: the moving cart blocks E3 on tick 4; the Runner retries and wins on tick 5.
+Observed: tick 4 Runner action = BLOCKED (occupied by cart); DELIVERED on tick 5
+Result:   PASS (matches expectation)
+
+Check B: Delay the Scout by one tick
+Expected: the switch freezes the cart on E3; the Runner cannot deliver before the deadline.
+Observed: cart frozen = yes at E3; FAILED on tick 12
+Result:   PASS (matches expectation)
+
+Check C: Append waypoint C2
+Expected: the wall destination is rejected; existing commands stay intact.
+Observed: rejected (C2 is a wall); plans intact = yes; DELIVERED on tick 4
+Result:   PASS (matches expectation)
+
+Check D: Reset and repeat
+Expected: both runs produce the same sequence of events and outcome.
+Observed: run 1 = DELIVERED on tick 4, run 2 = DELIVERED on tick 4; traces identical = yes
+Result:   PASS (matches expectation)
+
+ALL TASK 4 CHECKS MATCHED THEIR EXPECTATIONS
