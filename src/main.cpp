@@ -67,7 +67,17 @@ struct App {
     std::optional<Robot> selected;
     std::string planMessage = "Click a robot, then click a destination tile.";
     bool planMessageIsError = false;
+
+    // Task 9: playback
+    bool runStarted = false;          // queues built; plans locked until Reset
+    bool running = false;             // Run (true) or Pause/Step (false)
+    float timer = 0.0f;               // running time not yet turned into ticks
+    std::optional<TickReport> lastTick;
+    std::deque<std::pair<std::string, bool>> events; // text, is-problem
 };
+
+constexpr float tickSeconds = 0.5f;
+constexpr std::size_t maxEvents = 11;
 
 int tileSize(const Level& lv) {
     return std::min(boardMax / levelCols(lv), boardMax / levelRows(lv));
@@ -106,7 +116,16 @@ bool button(Rectangle r, const char* label, bool enabled = true, bool active = f
 // Level loading
 // ---------------------------------------------------------------------------
 
+void resetPlayback(App& app) {
+    app.runStarted = false;
+    app.running = false;
+    app.timer = 0.0f;
+    app.lastTick.reset();
+    app.events.clear();
+}
+
 void loadFixed(App& app, const std::string& message) {
+    resetPlayback(app);
     app.sim = Simulation(trainingLevel()); // switching levels clears the old plans
     app.levelName = "Training map (5 x 5)";
     app.generated = false;
@@ -123,6 +142,7 @@ void loadGenerated(App& app) {
                            std::to_string(g.attempts.size()) + " attempts. Fixed map loaded.");
         return;
     }
+    resetPlayback(app);
     app.sim = Simulation(g.level);
     app.generation = g;
     app.generated = true;
@@ -358,7 +378,7 @@ void drawPlanControls(App& app) {
     const bool hasSel = app.selected.has_value();
     DrawText("Plan", panelX, 180, 18, GRAY);
     const float y = 200;
-    if ((button({panelX, y, 80, 34}, "Wait", editable && hasSel) || (IsKeyPressed(KEY_W) && editable && hasSel))) {
+    if ((button({panelX, y, 80, 34}, "Wait", editable && hasSel) || (!app.seedFocused && IsKeyPressed(KEY_W) && editable && hasSel))) {
         app.sim.appendWait(*app.selected);
         setPlanMessage(app, std::string(robotName(*app.selected)) + ": Wait appended.", false);
     }
@@ -381,7 +401,7 @@ void drawPlanControls(App& app) {
         }
     }
     for (int i = 0; i < robotCount; ++i)
-        if (IsKeyPressed(KEY_ONE + i)) app.selected = static_cast<Robot>(i);
+        if (!app.seedFocused && IsKeyPressed(KEY_ONE + i)) app.selected = static_cast<Robot>(i);
 
     DrawText(app.planMessage.c_str(), panelX, 242, 16, app.planMessageIsError ? RED : DARKGRAY);
 }
@@ -430,26 +450,188 @@ void drawCommandRows(App& app) {
         DrawText(TextFormat("%s  %s -> %s", robotName(rb), cellName(sim.position(rb)).c_str(),
                             cellName(sim.plannedEnd(rb)).c_str()),
                  panelX + 26, static_cast<int>(y + 1), 18, BLACK);
-        DrawText(TextFormat("%d command(s)", static_cast<int>(sim.planOf(rb).size())), panelX + 400,
-                 static_cast<int>(y + 3), 16, GRAY);
+        if (!app.runStarted)
+            DrawText(TextFormat("%d command(s)", static_cast<int>(sim.planOf(rb).size())), panelX + 400,
+                     static_cast<int>(y + 3), 16, GRAY);
 
-        const std::vector<Plans::Command>& list = sim.planOf(rb);
+        // Before a run: the editable list. During a run: the live FIFO queue (front first).
+        const std::vector<Plans::Command> list =
+            app.runStarted ? std::vector<Plans::Command>(sim.queue(rb).begin(), sim.queue(rb).end())
+                           : sim.planOf(rb);
+        bool frontBlocked = false;
+        if (app.runStarted && app.lastTick)
+            frontBlocked = app.lastTick->actions[i].kind == ActionKind::Blocked;
+        if (app.runStarted) {
+            const std::string next = list.empty() ? "(empty)" : list[0] ? "Move " + cellName(*list[0]) : "Wait";
+            DrawText(("Next: " + next).c_str(), panelX + 400, static_cast<int>(y + 3), 16,
+                     frontBlocked ? RED : DARKBLUE);
+        }
         const int perLine = 11;
         for (int k = 0; k < static_cast<int>(list.size()) && k < 2 * perLine; ++k) {
             const Rectangle chip{panelX + 26.0f + (k % perLine) * 48.0f, y + 24 + (k / perLine) * 26.0f, 44, 23};
-            DrawRectangleRec(chip, list[k] ? Color{230, 236, 245, 255} : Color{240, 240, 240, 255});
+            Color fill = list[k] ? Color{230, 236, 245, 255} : Color{240, 240, 240, 255};
+            if (app.runStarted && k == 0) fill = frontBlocked ? Color{255, 190, 190, 255} : Color{255, 230, 140, 255};
+            DrawRectangleRec(chip, fill);
             DrawRectangleLinesEx(chip, 1, Fade(robotColors[i], 0.8f));
             centeredText(list[k] ? cellName(*list[k]).c_str() : "Wait", {chip.x + 22, chip.y + 12}, 14, BLACK);
         }
         if (list.size() > 2u * perLine)
             DrawText(TextFormat("+%d", static_cast<int>(list.size()) - 2 * perLine), panelX + 560,
                      static_cast<int>(y + 50), 16, GRAY);
-        if (list.empty()) DrawText("(no commands - robot stays put)", panelX + 26, static_cast<int>(y + 28), 16, GRAY);
+        if (list.empty()) DrawText(app.runStarted ? "(queue empty)" : "(no commands - robot stays put)", panelX + 26, static_cast<int>(y + 28), 16, GRAY);
         y += 82;
     }
 }
 
-bool canEditPlans(const App&) { return true; }
+bool canEditPlans(const App& app) { return !app.runStarted; }
+
+// ---------------------------------------------------------------------------
+// Playback and blocked-move explanations (Task 9)
+// ---------------------------------------------------------------------------
+
+void addEvent(App& app, const std::string& text, bool problem = false) {
+    app.events.emplace_back(text, problem);
+    while (app.events.size() > maxEvents) app.events.pop_front();
+}
+
+std::string effectOf(const Level& lv, const ActionReport& a, const TickReport& rep) {
+    if (a.robot == Robot::Engineer && a.target == lv.plate) return " | gate opens";
+    if (a.robot == Robot::Engineer && a.from == lv.plate) return " | gate closes";
+    if (a.robot == Robot::Scout && a.target == lv.switchTile) return " | cart frozen";
+    if (a.robot == Robot::Runner && a.target == lv.core) return " | core collected";
+    if (a.robot == Robot::Runner && rep.delivered && a.target == lv.exit) return " | core DELIVERED";
+    return "";
+}
+
+void beginRun(App& app) {
+    app.sim.startRun(); // fresh state, plans copied into three FIFO queues
+    app.runStarted = true;
+    app.timer = 0.0f;
+    app.lastTick.reset();
+    app.events.clear();
+    std::printf("=== Run started: %s ===\n", app.levelName.c_str());
+    for (int i = 0; i < robotCount; ++i) {
+        const Robot r = static_cast<Robot>(i);
+        std::printf("  %-9s %s\n", robotName(r), planToText(app.sim.planOf(r)).c_str());
+    }
+    addEvent(app, "Run started - plans copied into the queues");
+}
+
+void doTick(App& app) {
+    const TickReport rep = app.sim.stepTick();
+    app.lastTick = rep;
+    std::printf("%s", describeTick(rep).c_str());
+    const Level& lv = app.sim.level();
+    for (const ActionReport& a : rep.actions) {
+        const std::string head = "Tick " + std::to_string(rep.tick) + " | " + robotName(a.robot);
+        switch (a.kind) {
+            case ActionKind::Moved:
+                addEvent(app, head + " " + cellName(a.from) + " -> " + cellName(a.target) + effectOf(lv, a, rep));
+                break;
+            case ActionKind::Blocked:
+                addEvent(app, head + " at " + cellName(a.from) + " | " + cellName(a.target) + " blocked by " +
+                                  a.reason + " | Move retained",
+                         true);
+                break;
+            case ActionKind::Waited:
+                addEvent(app, head + " waits at " + cellName(a.from));
+                break;
+            case ActionKind::Idle:
+                break;
+        }
+    }
+    if (rep.cart.kind == CartAction::Moved)
+        addEvent(app, "Tick " + std::to_string(rep.tick) + " | Cart " + cellName(rep.cart.from) + " -> " +
+                          cellName(rep.cart.to));
+    if (rep.cart.kind == CartAction::Blocked)
+        addEvent(app, "Tick " + std::to_string(rep.tick) + " | Cart stays at " + cellName(rep.cart.from) + " (" +
+                          cellName(rep.cart.to) + " occupied)");
+    if (rep.result == ReplayResult::Delivered) addEvent(app, "WIN - core delivered on tick " + std::to_string(rep.tick));
+    if (rep.result == ReplayResult::Failed) addEvent(app, "FAILED - tick 12 reached without delivery", true);
+    if (app.sim.finished()) {
+        app.running = false; // stop advancing on victory or timeout
+        std::printf("=== Run finished: %s ===\n", outcomeText(app.sim).c_str());
+    }
+}
+
+// Called before drawing every frame: turns running time into ticks.
+void updatePlayback(App& app) {
+    if (!app.running) return; // paused: the simulation clock is frozen
+    app.timer += GetFrameTime();
+    while (app.running && app.timer >= tickSeconds) {
+        app.timer -= tickSeconds;
+        doTick(app);
+    }
+}
+
+void drawPlaybackControls(App& app) {
+    const bool finished = app.sim.finished();
+    const bool keys = !app.seedFocused;
+    const float x = panelX + 196, y = 14, w = 84, gap = 8;
+
+    // Run: start or resume. Resume keeps using the current queues.
+    if (button({x, y, w, 36}, "Run", !finished && !app.running, app.running) ||
+        (keys && IsKeyPressed(KEY_SPACE) && !finished && !app.running)) {
+        if (!app.runStarted) beginRun(app);
+        app.running = true;
+        addEvent(app, "Run");
+    } else if (button({x + w + gap, y, w, 36}, "Pause", app.running) ||
+               (keys && IsKeyPressed(KEY_SPACE) && app.running)) {
+        app.running = false; // freeze the clock; drawing and input continue
+        addEvent(app, "Paused at tick " + std::to_string(app.sim.tick()));
+    }
+    // Step: from planning or pause, exactly one tick, then stay paused.
+    if (button({x + 2 * (w + gap), y, w, 36}, "Step", !finished && !app.running) ||
+        (keys && IsKeyPressed(KEY_S) && !finished && !app.running)) {
+        if (!app.runStarted) beginRun(app);
+        doTick(app);
+    }
+    // Reset: same map, tick 0, initial state, editable plans kept.
+    if (button({x + 3 * (w + gap), y, w, 36}, "Reset") || (keys && IsKeyPressed(KEY_R))) {
+        app.sim.reset();
+        resetPlayback(app);
+        setPlanMessage(app, "Reset: plans kept and editable again.", false);
+        std::printf("=== Reset ===\n");
+    }
+    const char* mode = finished ? "Finished - Reset to retry"
+                     : app.running ? "Running - 0.5 s per tick"
+                     : app.runStarted ? "Paused - Run or Step"
+                                      : "Planning - plans editable";
+    DrawText(mode, screenW - 20 - MeasureText(mode, 16), 60, 16, GRAY);
+}
+
+// Red outline, cross and cause on every destination blocked in the last tick.
+void drawBlocked(const App& app) {
+    if (!app.lastTick) return;
+    const Level& lv = app.sim.level();
+    const int t = tileSize(lv);
+    const int label = std::max(12, t / 7);
+    for (const ActionReport& a : app.lastTick->actions) {
+        if (a.kind != ActionKind::Blocked) continue;
+        const Rectangle r = tileRect(lv, a.target);
+        DrawRectangleRec(r, Fade(RED, 0.18f));
+        DrawRectangleLinesEx(r, 5, RED);
+        DrawLineEx(tileCenter(lv, a.from), tileCenter(lv, a.target), 4, Fade(RED, 0.8f));
+        const std::string cause = a.reason;
+        const int w = MeasureText(cause.c_str(), label);
+        const Vector2 c = tileCenter(lv, a.target);
+        DrawRectangle(static_cast<int>(c.x) - w / 2 - 4, static_cast<int>(r.y + r.height - label - 10), w + 8,
+                      label + 6, RED);
+        DrawText(cause.c_str(), static_cast<int>(c.x) - w / 2, static_cast<int>(r.y + r.height - label - 7), label,
+                 WHITE);
+    }
+}
+
+void drawEvents(const App& app) {
+    const int y0 = 524;
+    DrawText("Recent events", panelX, y0, 18, GRAY);
+    int y = y0 + 24;
+    if (app.events.empty()) DrawText("(none yet - press Run or Step)", panelX, y, 16, GRAY);
+    for (const auto& [text, problem] : app.events) {
+        DrawText(text.c_str(), panelX, y, 16, problem ? RED : DARKGRAY);
+        y += 20;
+    }
+}
 
 } // namespace
 
@@ -461,16 +643,21 @@ int main() {
     App app;
 
     while (!WindowShouldClose()) {
+        handleBoardClick(app);
+        updatePlayback(app);
+
         BeginDrawing();
         ClearBackground(RAYWHITE);
-        handleBoardClick(app);
         drawBoard(app);
         drawRoutes(app);
+        drawBlocked(app);
         drawRobots(app);
         drawStatus(app);
         drawLevelControls(app);
         drawPlanControls(app);
         drawCommandRows(app);
+        drawPlaybackControls(app);
+        drawEvents(app);
         EndDrawing();
         std::fflush(stdout);
     }
