@@ -9,7 +9,7 @@ target_include_directories(relay_support PUBLIC include)
 target_compile_features(relay_support PUBLIC cxx_std_17)
 
 # Member 1: simulation engine (no raylib dependency)
-add_library(relay_engine STATIC src/engine.cpp src/maze.cpp)
+add_library(relay_engine STATIC src/engine.cpp src/maze.cpp src/generator.cpp)
 target_link_libraries(relay_engine PUBLIC relay_support)
 
 # Console checks for the engine
@@ -27,6 +27,10 @@ target_link_libraries(trace_missions PRIVATE relay_engine)
 
 add_executable(maze_test tests/maze_test.cpp)
 target_link_libraries(maze_test PRIVATE relay_engine)
+
+# Member 2: Task 6 generator checks
+add_executable(generator_test tests/generator_test.cpp)
+target_link_libraries(generator_test PRIVATE relay_engine)
 
 if(RELAY_BUILD_WINDOW)
     if(RELAY_RAYLIB_SOURCE_DIR)
